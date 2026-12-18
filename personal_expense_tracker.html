@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pulse Budget — Dec 2026</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        surface: {
+                            950: '#0b1120',
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                            600: '#475569',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b1120;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        /* Hide number input spinners for clean mobile editing */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased pb-12 flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-surface-950/90 backdrop-blur-md border-b border-surface-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-950/60">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">Pulse Budget</h1>
+                    <p class="text-[11px] text-slate-400 font-medium">December 2026 &bull; Mid-Month</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="toggleAlertBtn" class="hidden text-xs font-medium text-amber-300 hover:text-amber-200 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 transition">
+                    Show CC Alert
+                </button>
+                <button id="resetDataBtn" title="Reset to default December 2026 data" class="text-xs font-medium text-slate-300 hover:text-white px-3 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 border border-surface-700 transition">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 space-y-6 flex-1">
+
+        <!-- 1. Credit Card Due Date Alert Banner -->
+        <section id="ccAlertBanner" class="relative overflow-hidden rounded-2xl border border-amber-500/40 bg-gradient-to-r from-amber-950/60 via-rose-950/40 to-surface-900 p-4 sm:p-5 shadow-lg">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center flex-shrink-0 text-amber-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 class="text-sm sm:text-base font-bold text-white">Credit Card Bill Due on the 4th</h2>
+                            <span id="ccDueCountdownBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                                Due Jan 4
+                            </span>
+                            <span id="ccBillPaidBadge" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                Paid ✓
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                            Posted CC balance to repay: <span id="alertCCPosted" class="font-bold text-purple-300">$0.00</span>
+                            <span class="text-slate-500 mx-1.5">&bull;</span>
+                            With upcoming fixed CC bills: <span id="alertCCCommitted" class="font-semibold text-amber-200">$0.00</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
+                    <button id="markCCPaidBtn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl shadow transition">
+                        Mark Bill Paid
+                    </button>
+                    <button id="dismissAlertBtn" title="Hide banner" class="p-2 text-slate-400 hover:text-white hover:bg-surface-800 rounded-xl transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Top Summary Metrics Cards -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <!-- Monthly Budget (Editable) -->
+            <div class="bg-surface-900 border border-surface-700/70 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider">Monthly Budget</span>
+                    <button id="editBudgetBtn" class="text-xs text-emerald-400 hover:text-emerald-300 font-semibold transition">Edit</button>
+                </div>
+                <div id="budgetDisplay" class="text-2xl sm:text-3xl font-bold text-white tracking-tight">$900.00</div>
+                <div id="budgetEditRow" class="hidden flex items-center gap-2 mt-1">
+                    <input type="number" id="budgetInput" step="0.01" min="0" class="w-full bg-surface-800 border border-surface-600 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <button id="saveBudgetBtn" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg transition">Save</button>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-2">Tap edit to adjust limit</p>
+            </div>
+
+            <!-- Total Spent -->
+            <div class="bg-surface-900 border border-surface-700/70 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Spent</span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                </div>
+                <div id="totalSpentDisplay" class="text-2xl sm:text-3xl font-bold text-white tracking-tight">$0.00</div>
+                <div class="w-full bg-surface-800 h-2 rounded-full mt-3 overflow-hidden">
+                    <div id="budgetProgressBar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Remaining Balance -->
+            <div id="remainingCard" class="bg-surface-900 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] sm:text-xs font-semibold text-emerald-400 uppercase tracking-wider">Remaining</span>
+                    <span id="remainingPercent" class="text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">0%</span>
+                </div>
+                <div id="remainingDisplay" class="text-2xl sm:text-3xl font-bold text-emerald-400 tracking-tight">$0.00</div>
+                <p class="text-[11px] text-slate-400 mt-2">Budget minus paid expenses</p>
+            </div>
+
+            <!-- Dedicated Credit Card Indicator Card -->
+            <div class="bg-gradient-to-br from-surface-900 to-purple-950/40 border border-purple-500/40 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] sm:text-xs font-semibold text-purple-300 uppercase tracking-wider flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="2" y="5" width="20" height="14" rx="2" />
+                            <line x1="2" y1="10" x2="22" y2="10" />
+                        </svg>
+                        Credit Card
+                    </span>
+                    <button id="toggleCCPreviewBtn" title="Toggle upcoming fixed CC bills preview" class="text-[10px] font-semibold text-purple-200 bg-purple-500/20 hover:bg-purple-500/30 px-2 py-0.5 rounded-full border border-purple-400/30 transition">
+                        +Upcoming
+                    </button>
+                </div>
+                <div id="creditCardDisplay" class="text-2xl sm:text-3xl font-bold text-purple-300 tracking-tight">$0.00</div>
+                <p id="creditCardSubtext" class="text-[11px] text-purple-200/70 mt-2">Upcoming fixed CC: $467.99</p>
+            </div>
+        </section>
+
+        <!-- 3. Fixed & Recurring Bills Panel -->
+        <section class="bg-surface-900 border border-surface-700/70 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                    <h2 class="text-base font-bold text-white flex items-center gap-2">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Fixed &amp; Recurring Bills
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Toggle <strong class="text-emerald-400">Paid</strong> when you pay a bill, toggle <strong class="text-purple-300">CC</strong> if charged to Credit Card, or tap amounts to edit.</p>
+                </div>
+                <div class="flex items-center gap-3 text-xs font-semibold">
+                    <span class="px-2.5 py-1 rounded-lg bg-surface-800 border border-surface-700 text-slate-300">
+                        Paid: <span id="fixedPaidCount" class="text-emerald-400">0/7</span>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-500/10 border border-purple-500/30 text-purple-300">
+                        CC Total: <span id="fixedCCTotal">$467.99</span>
+                    </span>
+                </div>
+            </div>
+
+            <div id="fixedBillsList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <!-- Dynamically populated by JS -->
+            </div>
+        </section>
+
+        <!-- 4. Main Grid: Quick Add + Interactive Chart -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left Column: Quick-Add Expense Form -->
+            <div class="lg:col-span-5 bg-surface-900 border border-surface-700/70 rounded-2xl p-5 sm:p-6 shadow-sm">
+                <h2 class="text-base font-bold text-white flex items-center gap-2 mb-4">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    Quick Add Expense
+                </h2>
+
+                <form id="expenseForm" class="space-y-4">
+                    <!-- Amount -->
+                    <div>
+                        <label for="amountInput" class="block text-xs font-medium text-slate-400 mb-1.5">Amount ($)</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold">$</span>
+                            <input type="number" id="amountInput" step="0.01" min="0.01" required placeholder="0.00"
+                                class="w-full bg-surface-800 border border-surface-600 rounded-xl pl-8 pr-4 py-3 text-lg font-semibold text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                        <label for="descInput" class="block text-xs font-medium text-slate-400 mb-1.5">Description / Merchant</label>
+                        <input type="text" id="descInput" required placeholder="e.g., Cermak, Coffee, Ventra"
+                            class="w-full bg-surface-800 border border-surface-600 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                    </div>
+
+                    <!-- Category -->
+                    <div>
+                        <label for="categoryInput" class="block text-xs font-medium text-slate-400 mb-1.5">Category</label>
+                        <select id="categoryInput" required
+                            class="w-full bg-surface-800 border border-surface-600 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                            <option value="Groceries">Groceries</option>
+                            <option value="Restaurants & Dining">Restaurants & Dining</option>
+                            <option value="Entertainment">Entertainment</option>
+                            <option value="Transit">Transit</option>
+                            <option value="Utilities">Utilities</option>
+                            <option value="Subscriptions">Subscriptions</option>
+                            <option value="Housing/Rent">Housing/Rent</option>
+                            <option value="Admin/Other">Admin/Other</option>
+                        </select>
+                    </div>
+
+                    <!-- Paid with Credit Card Toggle Switch -->
+                    <div class="flex items-center justify-between bg-surface-800/80 border border-surface-700 rounded-xl px-4 py-3">
+                        <div>
+                            <span class="text-xs font-semibold text-white block">Paid with Credit Card</span>
+                            <span class="text-[11px] text-slate-400">Adds to Credit Card repayment alert</span>
+                        </div>
+                        <button type="button" id="formCCToggle" role="switch" aria-checked="false"
+                            class="relative inline-flex h-7 w-12 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-surface-600 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            <span id="formCCKnob" class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 translate-x-0"></span>
+                        </button>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit"
+                        class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-semibold text-sm rounded-xl shadow-lg shadow-emerald-950/60 transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        Add Expense
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right Column: Interactive Pie/Doughnut Chart -->
+            <div class="lg:col-span-7 bg-surface-900 border border-surface-700/70 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-white">Spending Breakdown</h2>
+                        <p id="chartSubtitle" class="text-xs text-slate-400">December 2026 &bull; Current Month</p>
+                    </div>
+                    <!-- Toggle Switch -->
+                    <div class="inline-flex p-1 bg-surface-800 rounded-xl border border-surface-700 self-start sm:self-auto">
+                        <button id="toggleCurrentBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition">
+                            Current (Dec)
+                        </button>
+                        <button id="togglePreviousBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+                            Previous (Excel)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chart Area -->
+                <div class="flex-1 flex flex-col md:flex-row items-center justify-center gap-6 min-h-[260px]">
+                    <div class="relative w-56 h-56 sm:w-64 sm:h-64 flex-shrink-0">
+                        <canvas id="spendingChart"></canvas>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                            <span class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Total</span>
+                            <span id="chartCenterTotal" class="text-xl font-bold text-white">$0.00</span>
+                        </div>
+                    </div>
+                    <!-- Custom Legend -->
+                    <div id="chartLegend" class="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-2 max-h-64 overflow-y-auto pr-1">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Recent Transactions List -->
+        <section class="bg-surface-900 border border-surface-700/70 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                    <h2 class="text-base font-bold text-white">Recent Transactions</h2>
+                    <p class="text-[11px] text-slate-400">Tap the <span class="text-purple-300 font-semibold">CC</span> badge on any entry to toggle Credit Card status</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="filterCategory" class="bg-surface-800 border border-surface-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="ALL">All Categories</option>
+                    </select>
+                    <select id="filterPayment" class="bg-surface-800 border border-surface-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="ALL">All Payments</option>
+                        <option value="Debit">Debit / Cash</option>
+                        <option value="Credit Card">Credit Card</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="transactionsList" class="divide-y divide-surface-800">
+                <!-- Populated by JS -->
+            </div>
+            <div id="emptyTransactions" class="hidden text-center py-8 text-sm text-slate-500">
+                No transactions match the current filter.
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer with Export Backup -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 mt-8 pt-6 border-t border-surface-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+        <p>Pulse Budget &bull; Saved locally on your device</p>
+        <div class="flex items-center gap-2">
+            <button id="exportJsonBtn" class="px-3 py-1.5 bg-surface-900 hover:bg-surface-800 text-slate-300 hover:text-white border border-surface-700 rounded-lg font-medium transition">
+                Export JSON
+            </button>
+            <button id="exportCsvBtn" class="px-3 py-1.5 bg-surface-900 hover:bg-surface-800 text-slate-300 hover:text-white border border-surface-700 rounded-lg font-medium transition">
+                Export CSV
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        // --- Storage Keys ---
+        const STORAGE_KEY_V2 = 'pulse_budget_state_dec2026_v2';
+
+        // --- Category Colors ---
+        const CATEGORY_COLORS = {
+            'Housing/Rent': '#6366f1',          // Indigo
+            'Utilities': '#0ea5e9',             // Sky
+            'Groceries': '#10b981',             // Emerald
+            'Restaurants & Dining': '#f59e0b',  // Amber
+            'Entertainment': '#ec4899',         // Pink
+            'Transit': '#14b8a6',               // Teal
+            'Subscriptions': '#f43f5e',         // Rose
+            'Credit/Debt': '#a855f7',           // Purple
+            'Admin/Other': '#64748b'            // Slate
+        };
+
+        // --- Default Pre-loaded Data ---
+        const DEFAULT_EXPENSES = [
+            { id: 'dec-1', desc: 'Ventra', amount: 5.00, category: 'Transit', payment: 'Debit', date: '2026-12-03' },
+            { id: 'dec-2', desc: 'Driving License Renewal', amount: 30.00, category: 'Admin/Other', payment: 'Debit', date: '2026-12-06' },
+            { id: 'dec-3', desc: 'Groceries', amount: 48.83, category: 'Groceries', payment: 'Debit', date: '2026-12-12' }
+        ];
+
+        const DEFAULT_FIXED_BILLS = [
+            { id: 'bill-rent', name: 'Rent', amount: 425.00, category: 'Housing/Rent', paid: false, isCC: true, note: 'Constant monthly' },
+            { id: 'bill-claude', name: 'Claude Subscription', amount: 23.00, category: 'Subscriptions', paid: false, isCC: true, note: 'Monthly AI plan' },
+            { id: 'bill-jobright', name: 'Jobright Subscription', amount: 19.99, category: 'Subscriptions', paid: false, isCC: true, note: 'Monthly subscription' },
+            { id: 'bill-mobile', name: 'Mobile Plan (w/ tax)', amount: 17.50, category: 'Utilities', paid: false, isCC: false, note: 'Varies slightly w/ tax' },
+            { id: 'bill-gas', name: 'Gas (Winter Est.)', amount: 24.50, category: 'Utilities', paid: false, isCC: false, note: 'Flexible estimate' },
+            { id: 'bill-wifi', name: 'WiFi', amount: 63.00, category: 'Utilities', paid: false, isCC: false, note: 'Prev: $44.41 (Next month $63)' },
+            { id: 'bill-elec', name: 'Electricity (Winter Est.)', amount: 45.00, category: 'Utilities', paid: false, isCC: false, note: 'Editable placeholder' }
+        ];
+
+        // Previous Month Reference Data (from expenses.xlsx)
+        const PREVIOUS_MONTH_EXCEL = [
+            { category: 'Housing/Rent', amount: 425.00 },
+            { category: 'Utilities', amount: 166.45 },
+            { category: 'Groceries', amount: 107.46 },
+            { category: 'Credit/Debt', amount: 69.59 },
+            { category: 'Admin/Other', amount: 55.25 },
+            { category: 'Restaurants & Dining', amount: 27.15 },
+            { category: 'Subscriptions', amount: 23.00 },
+            { category: 'Transit', amount: 5.00 }
+        ];
+
+        // --- App State ---
+        let state = {
+            monthlyBudget: 900.00,
+            expenses: [],
+            fixedBills: [],
+            ccBillPaid: false,
+            alertDismissed: false,
+            showCCPreview: false
+        };
+
+        let activeChartMode = 'current';
+        let formIsCC = false;
+        let chartInstance = null;
+
+        // --- Utility Functions ---
+        const formatCurrency = (num) => {
+            return '$' + Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        };
+
+        const getDaysUntilJan4 = () => {
+            const today = new Date();
+            const target = new Date(2027, 0, 4); // Jan 4, 2027
+            const diffTime = target.getTime() - today.getTime();
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            if (diffDays > 0) return `Due Jan 4 (${diffDays}d)`;
+            if (diffDays === 0) return 'Due Today (Jan 4)';
+            return 'Due Jan 4';
+        };
+
+        const showToast = (message, type = 'success') => {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-emerald-600' : type === 'purple' ? 'bg-purple-600' : 'bg-surface-700';
+            toast.className = `${bgClass} text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl border border-white/10 transition-all duration-300 translate-y-2 opacity-0`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        };
+
+        // --- Persistence ---
+        const loadState = () => {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_V2);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = {
+                        monthlyBudget: typeof parsed.monthlyBudget === 'number' ? parsed.monthlyBudget : 900.00,
+                        expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [...DEFAULT_EXPENSES],
+                        fixedBills: Array.isArray(parsed.fixedBills) ? parsed.fixedBills : JSON.parse(JSON.stringify(DEFAULT_FIXED_BILLS)),
+                        ccBillPaid: Boolean(parsed.ccBillPaid),
+                        alertDismissed: Boolean(parsed.alertDismissed),
+                        showCCPreview: Boolean(parsed.showCCPreview)
+                    };
+                } else {
+                    state.expenses = [...DEFAULT_EXPENSES];
+                    state.fixedBills = JSON.parse(JSON.stringify(DEFAULT_FIXED_BILLS));
+                }
+            } catch (err) {
+                console.error('Failed to load state:', err);
+                state.expenses = [...DEFAULT_EXPENSES];
+                state.fixedBills = JSON.parse(JSON.stringify(DEFAULT_FIXED_BILLS));
+            }
+        };
+
+        const saveState = () => {
+            try {
+                localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(state));
+            } catch (err) {
+                console.error('Failed to save state:', err);
+            }
+        };
+
+        // --- Calculations ---
+        const getTotals = () => {
+            const varSpent = state.expenses.reduce((sum, e) => sum + Number(e.amount), 0);
+            const fixedPaidSpent = state.fixedBills.filter(b => b.paid).reduce((sum, b) => sum + Number(b.amount), 0);
+            const totalSpent = varSpent + fixedPaidSpent;
+            const remaining = state.monthlyBudget - totalSpent;
+
+            const varCC = state.expenses.filter(e => e.payment === 'Credit Card').reduce((sum, e) => sum + Number(e.amount), 0);
+            const fixedPaidCC = state.fixedBills.filter(b => b.paid && b.isCC).reduce((sum, b) => sum + Number(b.amount), 0);
+            const postedCC = varCC + fixedPaidCC;
+
+            const upcomingUnpaidCC = state.fixedBills.filter(b => !b.paid && b.isCC).reduce((sum, b) => sum + Number(b.amount), 0);
+            const allFixedCC = state.fixedBills.filter(b => b.isCC).reduce((sum, b) => sum + Number(b.amount), 0);
+
+            return { totalSpent, remaining, postedCC, upcomingUnpaidCC, allFixedCC, committedCC: postedCC + upcomingUnpaidCC };
+        };
+
+        // --- Render Functions ---
+        const renderAlertBanner = (totals) => {
+            const banner = document.getElementById('ccAlertBanner');
+            const toggleBtn = document.getElementById('toggleAlertBtn');
+            const countdown = document.getElementById('ccDueCountdownBadge');
+            const paidBadge = document.getElementById('ccBillPaidBadge');
+            const markPaidBtn = document.getElementById('markCCPaidBtn');
+
+            if (state.alertDismissed) {
+                banner.classList.add('hidden');
+                toggleBtn.classList.remove('hidden');
+            } else {
+                banner.classList.remove('hidden');
+                toggleBtn.classList.add('hidden');
+            }
+
+            countdown.textContent = getDaysUntilJan4();
+            document.getElementById('alertCCPosted').textContent = formatCurrency(totals.postedCC);
+            document.getElementById('alertCCCommitted').textContent = formatCurrency(totals.committedCC);
+
+            if (state.ccBillPaid) {
+                paidBadge.classList.remove('hidden');
+                countdown.classList.add('hidden');
+                markPaidBtn.textContent = 'Undo Paid';
+                markPaidBtn.className = 'px-4 py-2 bg-surface-700 hover:bg-surface-600 text-slate-200 text-xs font-semibold rounded-xl border border-surface-600 transition';
+                banner.classList.remove('border-amber-500/40', 'from-amber-950/60', 'via-rose-950/40');
+                banner.classList.add('border-emerald-500/40', 'from-emerald-950/40', 'via-surface-900');
+            } else {
+                paidBadge.classList.add('hidden');
+                countdown.classList.remove('hidden');
+                markPaidBtn.textContent = 'Mark Bill Paid';
+                markPaidBtn.className = 'px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl shadow transition';
+                banner.classList.add('border-amber-500/40', 'from-amber-950/60', 'via-rose-950/40');
+                banner.classList.remove('border-emerald-500/40', 'from-emerald-950/40', 'via-surface-900');
+            }
+        };
+
+        const renderMetrics = (totals) => {
+            document.getElementById('budgetDisplay').textContent = formatCurrency(state.monthlyBudget);
+            document.getElementById('totalSpentDisplay').textContent = formatCurrency(totals.totalSpent);
+            document.getElementById('remainingDisplay').textContent = formatCurrency(totals.remaining);
+
+            // Credit Card Indicator Card
+            const ccDisplay = document.getElementById('creditCardDisplay');
+            const ccSubtext = document.getElementById('creditCardSubtext');
+            const previewBtn = document.getElementById('toggleCCPreviewBtn');
+
+            if (state.showCCPreview) {
+                ccDisplay.textContent = formatCurrency(totals.committedCC);
+                ccSubtext.textContent = `Includes ${formatCurrency(totals.upcomingUnpaidCC)} upcoming CC`;
+                previewBtn.className = 'text-[10px] font-semibold text-white bg-purple-600 px-2 py-0.5 rounded-full border border-purple-400 transition';
+                previewBtn.textContent = 'Showing Total';
+            } else {
+                ccDisplay.textContent = formatCurrency(totals.postedCC);
+                ccSubtext.textContent = `Upcoming fixed CC: ${formatCurrency(totals.upcomingUnpaidCC)}`;
+                previewBtn.className = 'text-[10px] font-semibold text-purple-200 bg-purple-500/20 hover:bg-purple-500/30 px-2 py-0.5 rounded-full border border-purple-400/30 transition';
+                previewBtn.textContent = '+Upcoming';
+            }
+
+            // Progress bar
+            const pctSpent = state.monthlyBudget > 0 ? Math.min(100, (totals.totalSpent / state.monthlyBudget) * 100) : 0;
+            const bar = document.getElementById('budgetProgressBar');
+            bar.style.width = `${pctSpent}%`;
+            bar.className = pctSpent >= 100
+                ? 'h-full bg-rose-500 transition-all duration-500'
+                : pctSpent >= 80
+                    ? 'h-full bg-amber-400 transition-all duration-500'
+                    : 'h-full bg-emerald-500 transition-all duration-500';
+
+            // Remaining card styling
+            const remainingCard = document.getElementById('remainingCard');
+            const remainingDisplay = document.getElementById('remainingDisplay');
+            const remainingPercent = document.getElementById('remainingPercent');
+            const pctLeft = state.monthlyBudget > 0 ? Math.round((totals.remaining / state.monthlyBudget) * 100) : 0;
+            remainingPercent.textContent = `${pctLeft}% left`;
+
+            if (totals.remaining < 0) {
+                remainingCard.className = 'bg-surface-900 border border-rose-500/40 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-sm';
+                remainingDisplay.className = 'text-2xl sm:text-3xl font-bold text-rose-400 tracking-tight';
+                remainingPercent.className = 'text-[11px] font-semibold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-full';
+            } else {
+                remainingCard.className = 'bg-surface-900 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-sm';
+                remainingDisplay.className = 'text-2xl sm:text-3xl font-bold text-emerald-400 tracking-tight';
+                remainingPercent.className = 'text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full';
+            }
+        };
+
+        const renderFixedBills = (totals) => {
+            const container = document.getElementById('fixedBillsList');
+            const paidCount = state.fixedBills.filter(b => b.paid).length;
+            document.getElementById('fixedPaidCount').textContent = `${paidCount}/${state.fixedBills.length}`;
+            document.getElementById('fixedCCTotal').textContent = formatCurrency(totals.allFixedCC);
+
+            container.innerHTML = '';
+            state.fixedBills.forEach(bill => {
+                const row = document.createElement('div');
+                row.className = `rounded-xl border p-3.5 transition ${bill.paid ? 'bg-emerald-950/20 border-emerald-500/40' : 'bg-surface-800/70 border-surface-700/80'}`;
+                row.innerHTML = `
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-sm font-semibold text-white truncate">${bill.name}</span>
+                                <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-surface-900/70 text-slate-400 border border-surface-700">${bill.category}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-0.5 truncate">${bill.note}</p>
+                        </div>
+                        <div class="relative flex-shrink-0 w-24">
+                            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">$</span>
+                            <input type="number" step="0.01" min="0" value="${Number(bill.amount).toFixed(2)}" data-bill-amount="${bill.id}"
+                                class="w-full bg-surface-900 border border-surface-600 focus:border-emerald-500 rounded-lg pl-6 pr-2 py-1.5 text-sm font-bold text-white text-right focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-surface-700/50">
+                        <!-- CC Toggle Switch -->
+                        <button type="button" data-bill-cc="${bill.id}"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${bill.isCC ? 'bg-purple-600/25 text-purple-200 border-purple-400/50' : 'bg-surface-900 text-slate-400 border-surface-700 hover:text-slate-200'}">
+                            <span class="w-2 h-2 rounded-full ${bill.isCC ? 'bg-purple-400' : 'bg-slate-600'}"></span>
+                            ${bill.isCC ? 'CC: ON' : 'CC: OFF'}
+                        </button>
+
+                        <!-- Large Thumb-Friendly Paid Toggle -->
+                        <button type="button" data-bill-paid="${bill.id}" role="switch" aria-checked="${bill.paid}"
+                            class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <span class="text-xs font-semibold ${bill.paid ? 'text-emerald-400' : 'text-slate-400'}">${bill.paid ? 'Paid' : 'Unpaid'}</span>
+                            <span class="relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ${bill.paid ? 'bg-emerald-500' : 'bg-surface-600'}">
+                                <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ${bill.paid ? 'translate-x-5' : 'translate-x-0'}"></span>
+                            </span>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+
+            // Attach Inline Amount Listeners
+            document.querySelectorAll('[data-bill-amount]').forEach(input => {
+                input.addEventListener('change', (e) => {
+                    const id = e.target.getAttribute('data-bill-amount');
+                    const val = parseFloat(e.target.value);
+                    const bill = state.fixedBills.find(b => b.id === id);
+                    if (bill && !isNaN(val) && val >= 0) {
+                        bill.amount = val;
+                        saveState();
+                        renderAll();
+                        showToast(`Updated ${bill.name} to ${formatCurrency(val)}`, 'neutral');
+                    }
+                });
+            });
+
+            // Attach CC Toggle Listeners
+            document.querySelectorAll('[data-bill-cc]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-bill-cc');
+                    const bill = state.fixedBills.find(b => b.id === id);
+                    if (!bill) return;
+                    bill.isCC = !bill.isCC;
+                    saveState();
+                    renderAll();
+                    showToast(`${bill.name} ${bill.isCC ? 'set to Credit Card' : 'set to Debit/Cash'}`, bill.isCC ? 'purple' : 'neutral');
+                });
+            });
+
+            // Attach Paid Toggle Listeners
+            document.querySelectorAll('[data-bill-paid]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-bill-paid');
+                    const bill = state.fixedBills.find(b => b.id === id);
+                    if (!bill) return;
+                    bill.paid = !bill.paid;
+                    saveState();
+                    renderAll();
+                    showToast(
+                        bill.paid ? `Marked ${bill.name} Paid (${formatCurrency(bill.amount)})` : `Marked ${bill.name} Unpaid`,
+                        bill.paid ? (bill.isCC ? 'purple' : 'success') : 'neutral'
+                    );
+                });
+            });
+        };
+
+        const renderChart = () => {
+            let grouped = {};
+            if (activeChartMode === 'current') {
+                // Combine variable expenses + paid fixed bills
+                state.expenses.forEach(item => {
+                    grouped[item.category] = (grouped[item.category] || 0) + Number(item.amount);
+                });
+                state.fixedBills.filter(b => b.paid).forEach(bill => {
+                    grouped[bill.category] = (grouped[bill.category] || 0) + Number(bill.amount);
+                });
+                document.getElementById('chartSubtitle').textContent = 'December 2026 • Current Paid Spending';
+            } else {
+                PREVIOUS_MONTH_EXCEL.forEach(item => {
+                    grouped[item.category] = (grouped[item.category] || 0) + Number(item.amount);
+                });
+                document.getElementById('chartSubtitle').textContent = 'Previous Month (expenses.xlsx) • Reference';
+            }
+
+            const labels = Object.keys(grouped);
+            const data = Object.values(grouped);
+            const colors = labels.map(label => CATEGORY_COLORS[label] || '#64748b');
+            const total = data.reduce((a, b) => a + b, 0);
+
+            document.getElementById('chartCenterTotal').textContent = formatCurrency(total);
+
+            const ctx = document.getElementById('spendingChart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels,
+                    datasets: [{
+                        data,
+                        backgroundColor: colors,
+                        borderColor: '#0f172a',
+                        borderWidth: 3,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '68%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#e2e8f0',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            padding: 10,
+                            callbacks: {
+                                label: (context) => {
+                                    const val = context.parsed;
+                                    const pct = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
+                                    return ` ${formatCurrency(val)} (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const legendContainer = document.getElementById('chartLegend');
+            legendContainer.innerHTML = '';
+            if (labels.length === 0) {
+                legendContainer.innerHTML = '<p class="text-xs text-slate-500">No expenses logged yet.</p>';
+                return;
+            }
+            labels
+                .map((label, i) => ({ label, value: data[i], color: colors[i] }))
+                .sort((a, b) => b.value - a.value)
+                .forEach(item => {
+                    const pct = total > 0 ? ((item.value / total) * 100).toFixed(0) : 0;
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between gap-2 text-xs bg-surface-800/60 px-3 py-1.5 rounded-lg';
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background-color: ${item.color}"></span>
+                            <span class="text-slate-300 truncate">${item.label}</span>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <span class="font-semibold text-white">${formatCurrency(item.value)}</span>
+                            <span class="text-slate-400 text-[10px] w-7 text-right">${pct}%</span>
+                        </div>
+                    `;
+                    legendContainer.appendChild(row);
+                });
+        };
+
+        const populateFilterCategories = () => {
+            const select = document.getElementById('filterCategory');
+            const currentVal = select.value;
+            const cats = [...new Set(state.expenses.map(e => e.category))].sort();
+            select.innerHTML = '<option value="ALL">All Categories</option>';
+            cats.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                select.appendChild(opt);
+            });
+            if (cats.includes(currentVal)) select.value = currentVal;
+        };
+
+        const renderTransactions = () => {
+            const list = document.getElementById('transactionsList');
+            const emptyState = document.getElementById('emptyTransactions');
+            const catFilter = document.getElementById('filterCategory').value;
+            const payFilter = document.getElementById('filterPayment').value;
+
+            const filtered = state.expenses.filter(item => {
+                if (catFilter !== 'ALL' && item.category !== catFilter) return false;
+                if (payFilter !== 'ALL' && item.payment !== payFilter) return false;
+                return true;
+            });
+
+            list.innerHTML = '';
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            [...filtered].reverse().forEach(item => {
+                const color = CATEGORY_COLORS[item.category] || '#64748b';
+                const isCC = item.payment === 'Credit Card';
+                const row = document.createElement('div');
+                row.className = 'py-3.5 flex items-center justify-between gap-3';
+                row.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background-color: ${color}20; border: 1px solid ${color}40;">
+                            <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${color}"></span>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="text-sm font-semibold text-white truncate block">${item.desc}</span>
+                            <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                                <span class="text-[11px] text-slate-400">${item.category}</span>
+                                <button type="button" data-toggle-cc="${item.id}" title="Click to toggle Credit Card status"
+                                    class="text-[10px] font-bold px-2 py-0.5 rounded-full border transition ${isCC ? 'bg-purple-600/25 text-purple-200 border-purple-400/50 hover:bg-purple-600/40' : 'bg-surface-800 text-slate-400 border-surface-700 hover:text-white'}">
+                                    ${isCC ? 'CC • Credit Card' : 'Debit / Cash'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 flex-shrink-0">
+                        <span class="text-sm font-bold ${isCC ? 'text-purple-300' : 'text-white'}">-${formatCurrency(item.amount)}</span>
+                        <button data-delete-id="${item.id}" class="p-1.5 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition" title="Delete transaction">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+
+            // Toggle CC badge listener on past transactions
+            document.querySelectorAll('[data-toggle-cc]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-toggle-cc');
+                    const item = state.expenses.find(e => e.id === id);
+                    if (!item) return;
+                    item.payment = item.payment === 'Credit Card' ? 'Debit' : 'Credit Card';
+                    saveState();
+                    renderAll();
+                    showToast(`${item.desc} → ${item.payment}`, item.payment === 'Credit Card' ? 'purple' : 'neutral');
+                });
+            });
+
+            // Delete listener
+            document.querySelectorAll('[data-delete-id]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-delete-id');
+                    state.expenses = state.expenses.filter(e => e.id !== id);
+                    saveState();
+                    renderAll();
+                    showToast('Transaction removed', 'neutral');
+                });
+            });
+        };
+
+        const renderAll = () => {
+            const totals = getTotals();
+            renderAlertBanner(totals);
+            renderMetrics(totals);
+            renderFixedBills(totals);
+            renderChart();
+            populateFilterCategories();
+            renderTransactions();
+        };
+
+        // --- Event Listeners ---
+        // Form CC Toggle Switch
+        const formCCToggle = document.getElementById('formCCToggle');
+        const formCCKnob = document.getElementById('formCCKnob');
+        const setFormCC = (val) => {
+            formIsCC = val;
+            formCCToggle.setAttribute('aria-checked', val ? 'true' : 'false');
+            formCCToggle.className = `relative inline-flex h-7 w-12 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-purple-500 ${val ? 'bg-purple-600' : 'bg-surface-600'}`;
+            formCCKnob.className = `pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ${val ? 'translate-x-5' : 'translate-x-0'}`;
+        };
+        formCCToggle.addEventListener('click', () => setFormCC(!formIsCC));
+
+        // Quick Add Expense Submit
+        document.getElementById('expenseForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('amountInput').value);
+            const desc = document.getElementById('descInput').value.trim();
+            const category = document.getElementById('categoryInput').value;
+            if (isNaN(amount) || amount <= 0 || !desc) return;
+
+            state.expenses.push({
+                id: 'exp-' + Date.now(),
+                desc,
+                amount,
+                category,
+                payment: formIsCC ? 'Credit Card' : 'Debit',
+                date: new Date().toISOString().split('T')[0]
+            });
+            saveState();
+            e.target.reset();
+            setFormCC(false);
+            if (activeChartMode !== 'current') setChartMode('current');
+            renderAll();
+            showToast(`Added ${desc} (${formatCurrency(amount)})`, formIsCC ? 'purple' : 'success');
+        });
+
+        // Alert Banner Controls
+        document.getElementById('markCCPaidBtn').addEventListener('click', () => {
+            state.ccBillPaid = !state.ccBillPaid;
+            saveState();
+            renderAlertBanner(getTotals());
+            showToast(state.ccBillPaid ? 'Credit card bill marked paid!' : 'Alert reopened', state.ccBillPaid ? 'success' : 'neutral');
+        });
+        document.getElementById('dismissAlertBtn').addEventListener('click', () => {
+            state.alertDismissed = true;
+            saveState();
+            renderAlertBanner(getTotals());
+        });
+        document.getElementById('toggleAlertBtn').addEventListener('click', () => {
+            state.alertDismissed = false;
+            saveState();
+            renderAlertBanner(getTotals());
+        });
+
+        // Credit Card Indicator Preview Toggle
+        document.getElementById('toggleCCPreviewBtn').addEventListener('click', () => {
+            state.showCCPreview = !state.showCCPreview;
+            saveState();
+            renderMetrics(getTotals());
+        });
+
+        // Budget Edit
+        const editBudgetBtn = document.getElementById('editBudgetBtn');
+        const budgetDisplay = document.getElementById('budgetDisplay');
+        const budgetEditRow = document.getElementById('budgetEditRow');
+        const budgetInput = document.getElementById('budgetInput');
+        const saveBudgetBtn = document.getElementById('saveBudgetBtn');
+
+        editBudgetBtn.addEventListener('click', () => {
+            budgetInput.value = state.monthlyBudget.toFixed(2);
+            budgetDisplay.classList.add('hidden');
+            budgetEditRow.classList.remove('hidden');
+            budgetInput.focus();
+        });
+        saveBudgetBtn.addEventListener('click', () => {
+            const val = parseFloat(budgetInput.value);
+            if (!isNaN(val) && val >= 0) {
+                state.monthlyBudget = val;
+                saveState();
+                renderAll();
+                showToast(`Budget updated to ${formatCurrency(val)}`);
+            }
+            budgetEditRow.classList.add('hidden');
+            budgetDisplay.classList.remove('hidden');
+        });
+
+        // Chart Mode Toggles
+        const toggleCurrentBtn = document.getElementById('toggleCurrentBtn');
+        const togglePreviousBtn = document.getElementById('togglePreviousBtn');
+        const setChartMode = (mode) => {
+            activeChartMode = mode;
+            if (mode === 'current') {
+                toggleCurrentBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition';
+                togglePreviousBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+            } else {
+                togglePreviousBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition';
+                toggleCurrentBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+            }
+            renderChart();
+        };
+        toggleCurrentBtn.addEventListener('click', () => setChartMode('current'));
+        togglePreviousBtn.addEventListener('click', () => setChartMode('previous'));
+
+        // Filters
+        document.getElementById('filterCategory').addEventListener('change', renderTransactions);
+        document.getElementById('filterPayment').addEventListener('change', renderTransactions);
+
+        // Reset
+        document.getElementById('resetDataBtn').addEventListener('click', () => {
+            state = {
+                monthlyBudget: 900.00,
+                expenses: [...DEFAULT_EXPENSES],
+                fixedBills: JSON.parse(JSON.stringify(DEFAULT_FIXED_BILLS)),
+                ccBillPaid: false,
+                alertDismissed: false,
+                showCCPreview: false
+            };
+            saveState();
+            renderAll();
+            showToast('Reset to default December 2026 data', 'neutral');
+        });
+
+        // Export Helpers
+        const downloadFile = (content, filename, mimeType) => {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        };
+
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+            downloadFile(JSON.stringify(state, null, 2), 'pulse-budget-dec2026.json', 'application/json');
+            showToast('Exported JSON backup');
+        });
+
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+            const rows = [['Type', 'Description', 'Category', 'Amount', 'Payment', 'Status']];
+            state.fixedBills.forEach(b => {
+                rows.push(['Fixed Bill', b.name, b.category, b.amount.toFixed(2), b.isCC ? 'Credit Card' : 'Debit', b.paid ? 'Paid' : 'Unpaid']);
+            });
+            state.expenses.forEach(e => {
+                rows.push(['Expense', e.desc, e.category, Number(e.amount).toFixed(2), e.payment, 'Paid']);
+            });
+            const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            downloadFile(csv, 'pulse-budget-dec2026.csv', 'text/csv');
+            showToast('Exported CSV backup');
+        });
+
+        // --- Init ---
+        loadState();
+        renderAll();
+    </script>
+</body>
+</html>
